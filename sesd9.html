@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>University Library System</title>
+
+  <style>
+    /* ===== CSS Styling ===== */
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background-color: #f2f4f7;
+    }
+
+    header {
+      background-color: #003366;
+      color: white;
+      text-align: center;
+      padding: 1rem;
+    }
+
+    main {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-around;
+      padding: 20px;
+    }
+
+    section {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      width: 40%;
+      min-width: 300px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      margin: 10px;
+    }
+
+    h2 {
+      color: #003366;
+    }
+
+    input {
+      margin: 5px 0;
+      padding: 8px;
+      width: 90%;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    button {
+      margin-top: 10px;
+      padding: 10px 20px;
+      background-color: #0066cc;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #004d99;
+    }
+
+    #searchResults {
+      margin-top: 10px;
+      font-size: 0.95em;
+    }
+
+    footer {
+      background-color: #003366;
+      color: white;
+      text-align: center;
+      padding: 10px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>📚 University Library System</h1>
+  </header>
+
+  <main>
+    <!-- Search Section -->
+    <section id="search-section">
+      <h2>Search Books</h2>
+      <input type="text" id="searchInput" placeholder="Search by title, author, or category">
+      <button onclick="searchBook()">Search</button>
+      <div id="searchResults"></div>
+    </section>
+
+    <!-- Librarian Section -->
+    <section id="librarian-section">
+      <h2>Librarian Panel</h2>
+      <input type="text" id="bookTitle" placeholder="Book Title">
+      <input type="text" id="bookAuthor" placeholder="Book Author">
+      <input type="text" id="bookCategory" placeholder="Book Category">
+      <button onclick="addBook()">Add Book</button>
+      <button onclick="removeBook()">Remove Book</button>
+      <div id="librarianMessage"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2025 University Library System</p>
+  </footer>
+
+  <script>
+    /* ===== JavaScript Logic ===== */
+
+    // Class representing a Book (with abstraction and information hiding)
+    class Book {
+      #isbn; // private field - hidden from users
+
+      constructor(title, author, category, isbn) {
+        this.title = title;
+        this.author = author;
+        this.category = category;
+        this.#isbn = isbn; // hidden from outside
+      }
+
+      // Public method showing only essential details (abstraction)
+      getBasicInfo() {
+        return `${this.title} by ${this.author} [${this.category}]`;
+      }
+    }
+
+    // Library class to manage books
+    class Library {
+      constructor() {
+        this.books = [];
+      }
+
+      addBook(book) {
+        this.books.push(book);
+        showLibrarianMessage("✅ Book added successfully!");
+      }
+
+      removeBook(title) {
+        this.books = this.books.filter(b => b.title.toLowerCase() !== title.toLowerCase());
+        showLibrarianMessage("❌ Book removed successfully!");
+      }
+
+      searchBook(keyword) {
+        keyword = keyword.toLowerCase();
+        return this.books.filter(b =>
+          b.title.toLowerCase().includes(keyword) ||
+          b.author.toLowerCase().includes(keyword) ||
+          b.category.toLowerCase().includes(keyword)
+        );
+      }
+    }
+
+    // Create Library instance
+    const library = new Library();
+
+    // Preloaded books
+    library.addBook(new Book("Harry Potter", "J.K. Rowling", "Fantasy", "9780747532743"));
+    library.addBook(new Book("Atomic Habits", "James Clear", "Self-help", "9780735211292"));
+    library.addBook(new Book("The Alchemist", "Paulo Coelho", "Fiction", "9780061122415"));
+
+    // === FUNCTIONS FOR UI INTERACTION ===
+
+    function addBook() {
+      const title = document.getElementById("bookTitle").value;
+      const author = document.getElementById("bookAuthor").value;
+      const category = document.getElementById("bookCategory").value;
+
+      if (title && author && category) {
+        const newBook = new Book(title, author, category, Math.random().toString(36).slice(2, 9));
+        library.addBook(newBook);
+        clearInputs();
+      } else {
+        showLibrarianMessage("⚠️ Please fill all book details!");
+      }
+    }
+
+    function removeBook() {
+      const title = document.getElementById("bookTitle").value;
+      if (title) {
+        library.removeBook(title);
+        clearInputs();
+      } else {
+        showLibrarianMessage("⚠️ Enter the title of the book to remove!");
+      }
+    }
+
+    function searchBook() {
+      const keyword = document.getElementById("searchInput").value;
+      const resultsDiv = document.getElementById("searchResults");
+
+      const results = library.searchBook(keyword);
+      resultsDiv.innerHTML = results.length
+        ? results.map(b => `<p>${b.getBasicInfo()}</p>`).join("")
+        : "<p>No books found.</p>";
+    }
+
+    function clearInputs() {
+      document.getElementById("bookTitle").value = "";
+      document.getElementById("bookAuthor").value = "";
+      document.getElementById("bookCategory").value = "";
+    }
+
+    function showLibrarianMessage(msg) {
+      document.getElementById("librarianMessage").innerHTML = `<p>${msg}</p>`;
+    }
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>University Library System</title>
+
+  <style>
+    /* ===== CSS Styling ===== */
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background-color: #f2f4f7;
+    }
+
+    header {
+      background-color: #003366;
+      color: white;
+      text-align: center;
+      padding: 1rem;
+    }
+
+    main {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-around;
+      padding: 20px;
+    }
+
+    section {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      width: 40%;
+      min-width: 300px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      margin: 10px;
+    }
+
+    h2 {
+      color: #003366;
+    }
+
+    input {
+      margin: 5px 0;
+      padding: 8px;
+      width: 90%;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    button {
+      margin-top: 10px;
+      padding: 10px 20px;
+      background-color: #0066cc;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #004d99;
+    }
+
+    #searchResults {
+      margin-top: 10px;
+      font-size: 0.95em;
+    }
+
+    footer {
+      background-color: #003366;
+      color: white;
+      text-align: center;
+      padding: 10px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>📚 University Library System</h1>
+  </header>
+
+  <main>
+    <!-- Search Section -->
+    <section id="search-section">
+      <h2>Search Books</h2>
+      <input type="text" id="searchInput" placeholder="Search by title, author, or category">
+      <button onclick="searchBook()">Search</button>
+      <div id="searchResults"></div>
+    </section>
+
+    <!-- Librarian Section -->
+    <section id="librarian-section">
+      <h2>Librarian Panel</h2>
+      <input type="text" id="bookTitle" placeholder="Book Title">
+      <input type="text" id="bookAuthor" placeholder="Book Author">
+      <input type="text" id="bookCategory" placeholder="Book Category">
+      <button onclick="addBook()">Add Book</button>
+      <button onclick="removeBook()">Remove Book</button>
+      <div id="librarianMessage"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2025 University Library System</p>
+  </footer>
+
+  <script>
+    /* ===== JavaScript Logic ===== */
+
+    // Class representing a Book (with abstraction and information hiding)
+    class Book {
+      #isbn; // private field - hidden from users
+
+      constructor(title, author, category, isbn) {
+        this.title = title;
+        this.author = author;
+        this.category = category;
+        this.#isbn = isbn; // hidden from outside
+      }
+
+      // Public method showing only essential details (abstraction)
+      getBasicInfo() {
+        return `${this.title} by ${this.author} [${this.category}]`;
+      }
+    }
+
+    // Library class to manage books
+    class Library {
+      constructor() {
+        this.books = [];
+      }
+
+      addBook(book) {
+        this.books.push(book);
+        showLibrarianMessage("✅ Book added successfully!");
+      }
+
+      removeBook(title) {
+        this.books = this.books.filter(b => b.title.toLowerCase() !== title.toLowerCase());
+        showLibrarianMessage("❌ Book removed successfully!");
+      }
+
+      searchBook(keyword) {
+        keyword = keyword.toLowerCase();
+        return this.books.filter(b =>
+          b.title.toLowerCase().includes(keyword) ||
+          b.author.toLowerCase().includes(keyword) ||
+          b.category.toLowerCase().includes(keyword)
+        );
+      }
+    }
+
+    // Create Library instance
+    const library = new Library();
+
+    // Preloaded books
+    library.addBook(new Book("Harry Potter", "J.K. Rowling", "Fantasy", "9780747532743"));
+    library.addBook(new Book("Atomic Habits", "James Clear", "Self-help", "9780735211292"));
+    library.addBook(new Book("The Alchemist", "Paulo Coelho", "Fiction", "9780061122415"));
+
+    // === FUNCTIONS FOR UI INTERACTION ===
+
+    function addBook() {
+      const title = document.getElementById("bookTitle").value;
+      const author = document.getElementById("bookAuthor").value;
+      const category = document.getElementById("bookCategory").value;
+
+      if (title && author && category) {
+        const newBook = new Book(title, author, category, Math.random().toString(36).slice(2, 9));
+        library.addBook(newBook);
+        clearInputs();
+      } else {
+        showLibrarianMessage("⚠️ Please fill all book details!");
+      }
+    }
+
+    function removeBook() {
+      const title = document.getElementById("bookTitle").value;
+      if (title) {
+        library.removeBook(title);
+        clearInputs();
+      } else {
+        showLibrarianMessage("⚠️ Enter the title of the book to remove!");
+      }
+    }
+
+    function searchBook() {
+      const keyword = document.getElementById("searchInput").value;
+      const resultsDiv = document.getElementById("searchResults");
+
+      const results = library.searchBook(keyword);
+      resultsDiv.innerHTML = results.length
+        ? results.map(b => `<p>${b.getBasicInfo()}</p>`).join("")
+        : "<p>No books found.</p>";
+    }
+
+    function clearInputs() {
+      document.getElementById("bookTitle").value = "";
+      document.getElementById("bookAuthor").value = "";
+      document.getElementById("bookCategory").value = "";
+    }
+
+    function showLibrarianMessage(msg) {
+      document.getElementById("librarianMessage").innerHTML = `<p>${msg}</p>`;
+    }
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>University Library System</title>
+
+  <style>
+    /* ===== CSS Styling ===== */
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background-color: #f2f4f7;
+    }
+
+    header {
+      background-color: #003366;
+      color: white;
+      text-align: center;
+      padding: 1rem;
+    }
+
+    main {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-around;
+      padding: 20px;
+    }
+
+    section {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      width: 40%;
+      min-width: 300px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      margin: 10px;
+    }
+
+    h2 {
+      color: #003366;
+    }
+
+    input {
+      margin: 5px 0;
+      padding: 8px;
+      width: 90%;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    button {
+      margin-top: 10px;
+      padding: 10px 20px;
+      background-color: #0066cc;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #004d99;
+    }
+
+    #searchResults {
+      margin-top: 10px;
+      font-size: 0.95em;
+    }
+
+    footer {
+      background-color: #003366;
+      color: white;
+      text-align: center;
+      padding: 10px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>📚 University Library System</h1>
+  </header>
+
+  <main>
+    <!-- Search Section -->
+    <section id="search-section">
+      <h2>Search Books</h2>
+      <input type="text" id="searchInput" placeholder="Search by title, author, or category">
+      <button onclick="searchBook()">Search</button>
+      <div id="searchResults"></div>
+    </section>
+
+    <!-- Librarian Section -->
+    <section id="librarian-section">
+      <h2>Librarian Panel</h2>
+      <input type="text" id="bookTitle" placeholder="Book Title">
+      <input type="text" id="bookAuthor" placeholder="Book Author">
+      <input type="text" id="bookCategory" placeholder="Book Category">
+      <button onclick="addBook()">Add Book</button>
+      <button onclick="removeBook()">Remove Book</button>
+      <div id="librarianMessage"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2025 University Library System</p>
+  </footer>
+
+  <script>
+    /* ===== JavaScript Logic ===== */
+
+    // Class representing a Book (with abstraction and information hiding)
+    class Book {
+      #isbn; // private field - hidden from users
+
+      constructor(title, author, category, isbn) {
+        this.title = title;
+        this.author = author;
+        this.category = category;
+        this.#isbn = isbn; // hidden from outside
+      }
+
+      // Public method showing only essential details (abstraction)
+      getBasicInfo() {
+        return `${this.title} by ${this.author} [${this.category}]`;
+      }
+    }
+
+    // Library class to manage books
+    class Library {
+      constructor() {
+        this.books = [];
+      }
+
+      addBook(book) {
+        this.books.push(book);
+        showLibrarianMessage("✅ Book added successfully!");
+      }
+
+      removeBook(title) {
+        this.books = this.books.filter(b => b.title.toLowerCase() !== title.toLowerCase());
+        showLibrarianMessage("❌ Book removed successfully!");
+      }
+
+      searchBook(keyword) {
+        keyword = keyword.toLowerCase();
+        return this.books.filter(b =>
+          b.title.toLowerCase().includes(keyword) ||
+          b.author.toLowerCase().includes(keyword) ||
+          b.category.toLowerCase().includes(keyword)
+        );
+      }
+    }
+
+    // Create Library instance
+    const library = new Library();
+
+    // Preloaded books
+    library.addBook(new Book("Harry Potter", "J.K. Rowling", "Fantasy", "9780747532743"));
+    library.addBook(new Book("Atomic Habits", "James Clear", "Self-help", "9780735211292"));
+    library.addBook(new Book("The Alchemist", "Paulo Coelho", "Fiction", "9780061122415"));
+
+    // === FUNCTIONS FOR UI INTERACTION ===
+
+    function addBook() {
+      const title = document.getElementById("bookTitle").value;
+      const author = document.getElementById("bookAuthor").value;
+      const category = document.getElementById("bookCategory").value;
+
+      if (title && author && category) {
+        const newBook = new Book(title, author, category, Math.random().toString(36).slice(2, 9));
+        library.addBook(newBook);
+        clearInputs();
+      } else {
+        showLibrarianMessage("⚠️ Please fill all book details!");
+      }
+    }
+
+    function removeBook() {
+      const title = document.getElementById("bookTitle").value;
+      if (title) {
+        library.removeBook(title);
+        clearInputs();
+      } else {
+        showLibrarianMessage("⚠️ Enter the title of the book to remove!");
+      }
+    }
+
+    function searchBook() {
+      const keyword = document.getElementById("searchInput").value;
+      const resultsDiv = document.getElementById("searchResults");
+
+      const results = library.searchBook(keyword);
+      resultsDiv.innerHTML = results.length
+        ? results.map(b => `<p>${b.getBasicInfo()}</p>`).join("")
+        : "<p>No books found.</p>";
+    }
+
+    function clearInputs() {
+      document.getElementById("bookTitle").value = "";
+      document.getElementById("bookAuthor").value = "";
+      document.getElementById("bookCategory").value = "";
+    }
+
+    function showLibrarianMessage(msg) {
+      document.getElementById("librarianMessage").innerHTML = `<p>${msg}</p>`;
+    }
+  </script>
+</body>
+</html>
